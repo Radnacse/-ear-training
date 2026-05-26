@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ear Training">
+  <title>Ear Training</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #f5f5f0;
+      --bg2: #ebebе6;
+      --card: #ffffff;
+      --border: #e0e0da;
+      --text: #1a1a1a;
+      --text2: #777770;
+      --green: #1D9E75;
+      --green-bg: #E1F5EE;
+      --green-text: #085041;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+    .app {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: var(--text);
+    }
+
+    /* TABS */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 1rem;
+    }
+    .tab {
+      padding: 9px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text2);
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+      text-align: center;
+      transition: all .15s;
+    }
+    .tab.on {
+      background: var(--text);
+      color: white;
+      border-color: var(--text);
+    }
+    .panel { display: none; }
+    .panel.on { display: block; }
+
+    /* CONTROLS CARD */
+    .controls-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: .875rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .ctrl-lbl {
+      font-size: 11px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .timbre-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: .75rem;
+    }
+    .tk {
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: all .15s;
+    }
+    .tk.on {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+    .tk .tk-sub {
+      font-size: 10px;
+      color: var(--text2);
+      display: block;
+      margin-top: 1px;
+      font-weight: 400;
+    }
+    .tk.on .tk-sub { color: var(--green); }
+    .dur-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dur-row input[type=range] { flex: 1; accent-color: var(--text); }
+    .dur-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* NOTE CARD */
+    .note-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.5rem 1rem 1rem;
+      margin-bottom: .75rem;
+      text-align: center;
+    }
+    .note-name {
+      font-size: 80px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: .25rem;
+    }
+    .note-hz {
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: .75rem;
+      min-height: 20px;
+    }
+    .waveform {
+      width: 100%;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      display: block;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    /* BUTTONS */
+    .btn-big {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 500;
+      margin-bottom: .5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all .15s;
+    }
+    .btn-big:active { transform: scale(.98); }
+    .btn-big.primary {
+      background: var(--text);
+      color: white;
+      border-color: var(--text);
+    }
+
+    /* INT CARD */
+    .int-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      margin-bottom: .75rem;
+    }
+    .int-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: .75rem;
+    }
+    .int-box {
+      text-align: center;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      padding: .875rem .5rem;
+    }
+    .int-big {
+      font-size: 44px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+    }
+    .int-lbl {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+    .arrow { font-size: 20px; color: var(--text2); text-align: center; }
+    .int-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      min-height: 24px;
+    }
+    .int-ref {
+      font-size: 12px;
+      color: var(--text2);
+      text-align: center;
+      min-height: 18px;
+      margin-top: 3px;
+    }
+    .int-hz {
+      font-size: 12px;
+      color: var(--text2);
+      text-align: center;
+      min-height: 18px;
+      margin: .4rem 0 .6rem;
+    }
+
+    /* KBD */
+    .kbd-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      margin-bottom: .75rem;
+    }
+    .oct-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .oct-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+    .oct-ctrl { display: flex; align-items: center; gap: 12px; }
+    .oct-btn {
+      width: 38px; height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .oct-btn:active { transform: scale(.95); }
+    .oct-num { font-size: 18px; font-weight: 600; color: var(--text); min-width: 20px; text-align: center; }
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .kk {
+      padding: 16px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      text-align: center;
+      transition: background .1s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .kk:active { transform: scale(.95); }
+    .kk.sharp { background: #e8e8e3; }
+    .kk.playing { background: var(--text); border-color: var(--text); }
+    .kk-name { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1; }
+    .kk.playing .kk-name { color: white; }
+    .kk-hz { font-size: 10px; color: var(--text2); margin-top: 3px; }
+    .kk.playing .kk-hz { color: rgba(255,255,255,.6); }
+    .kbd-hz {
+      font-size: 13px; color: var(--text2);
+      text-align: center; margin-top: .75rem; min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>🎵 Ear Training</h1>
+
+  <div class="tabs">
+    <button class="tab on" onclick="switchTab('rand',this)">Notas</button>
+    <button class="tab" onclick="switchTab('int',this)">Intervalos</button>
+    <button class="tab" onclick="switchTab('kbd',this)">Teclado</button>
+  </div>
+
+  <!-- CONTROLES GLOBALES -->
+  <div class="controls-card">
+    <span class="ctrl-lbl">Timbre</span>
+    <div class="timbre-grid" id="timbre-grid"></div>
+    <span class="ctrl-lbl">Duración</span>
+    <div class="dur-row">
+      <input type="range" min="5" max="60" value="10" step="1" id="dur-slider" oninput="updateDur(this.value)">
+      <span class="dur-val" id="dur-val">1.0s</span>
+    </div>
+  </div>
+
+  <!-- NOTAS AL AZAR -->
+  <div class="panel on" id="panel-rand">
+    <div class="note-card">
+      <div class="note-name" id="rand-name">—</div>
+      <div class="note-hz" id="rand-hz">pulsa nueva nota para empezar</div>
+      <canvas class="waveform" id="wave-rand" height="52"></canvas>
+    </div>
+    <button class="btn-big primary" onclick="newRand()">▶ Nueva nota</button>
+    <button class="btn-big" onclick="repeatNote()">↺ Repetir</button>
+  </div>
+
+  <!-- INTERVALOS -->
+  <div class="panel" id="panel-int">
+    <div class="int-card">
+      <div class="int-row">
+        <div class="int-box">
+          <div class="int-big" id="int-root">—</div>
+          <div class="int-lbl">nota base</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="int-box">
+          <div class="int-big" id="int-dest">—</div>
+          <div class="int-lbl">llegar a</div>
+        </div>
+      </div>
+      <div class="int-name" id="int-iname"></div>
+      <div class="int-ref" id="int-ref"></div>
+      <div class="int-hz" id="int-hz">pulsa nuevo intervalo para empezar</div>
+      <canvas class="waveform" id="wave-int" height="52"></canvas>
+    </div>
+    <button class="btn-big primary" onclick="newInt()">▶ Nuevo intervalo</button>
+    <button class="btn-big" onclick="repeatInt()">↺ Escuchar de nuevo</button>
+  </div>
+
+  <!-- TECLADO -->
+  <div class="panel" id="panel-kbd">
+    <div class="kbd-card">
+      <div class="oct-row">
+        <span class="oct-label">Octava</span>
+        <div class="oct-ctrl">
+          <button class="oct-btn" onclick="changeOct(-1)">−</button>
+          <span class="oct-num" id="oct-num">4</span>
+          <button class="oct-btn" onclick="changeOct(1)">+</button>
+        </div>
+      </div>
+      <div class="kbd-grid" id="kbd-grid"></div>
+      <div class="kbd-hz" id="kbd-hz"></div>
+      <canvas class="waveform" id="wave-kbd" height="52" style="margin-top:.75rem"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTE_ES = {C:'Do','C#':'Do#',D:'Re','D#':'Re#',E:'Mi',F:'Fa','F#':'Fa#',G:'Sol','G#':'Sol#',A:'La','A#':'La#',B:'Si'};
+const INTERVALS = [
+  {name:'Unísono',  semi:0,  ref:'misma nota'},
+  {name:'2ª menor', semi:1,  ref:'"Jaws" (primeros dos golpes)'},
+  {name:'2ª mayor', semi:2,  ref:'"Cumpleaños feliz" (notas 1-2)'},
+  {name:'3ª menor', semi:3,  ref:'"Smoke on the Water"'},
+  {name:'3ª mayor', semi:4,  ref:'"When the Saints Go Marching In"'},
+  {name:'4ª justa', semi:5,  ref:'"Here Comes the Bride"'},
+  {name:'Tritono',  semi:6,  ref:'"The Simpsons" (tema)'},
+  {name:'5ª justa', semi:7,  ref:'"Star Wars" (tema principal)'},
+  {name:'6ª menor', semi:8,  ref:'"The Entertainer"'},
+  {name:'6ª mayor', semi:9,  ref:'"My Bonnie Lies Over the Ocean"'},
+  {name:'7ª menor', semi:10, ref:'"Somewhere" (West Side Story)'},
+  {name:'7ª mayor', semi:11, ref:'"Take On Me" (A-ha)'},
+  {name:'Octava',   semi:12, ref:'"Somewhere Over the Rainbow"'},
+];
+const TIMBRES = [
+  {id:'sine',    name:'Puro',   sub:'sine'},
+  {id:'triangle',name:'Suave',  sub:'triangle'},
+  {id:'organ',   name:'Órgano', sub:'armónicos'},
+  {id:'pluck',   name:'Pluck',  sub:'cuerda'},
+  {id:'pad',     name:'Pad',    sub:'detuned'},
+  {id:'flute',   name:'Flauta', sub:'vibrato'},
+];
+
+let actx=null, analyser=null, rafId=null;
+let currentTimbre='sine', noteDur=1.0;
+let randNote=null, randOct=4;
+let intRoot=null, intOct=4, intSemi=0, intDest=null, intDestOct=4;
+let kbdOct=4;
+
+function getCtx(){
+  if(!actx){
+    actx=new(window.AudioContext||window.webkitAudioContext)();
+    analyser=actx.createAnalyser();
+    analyser.fftSize=512;
+    analyser.connect(actx.destination);
+  }
+  return actx;
+}
+function noteFreq(note,oct){
+  return 440*Math.pow(2,(NOTES.indexOf(note)-9+(oct-4)*12)/12);
+}
+function updateDur(v){
+  noteDur=parseInt(v)/10;
+  document.getElementById('dur-val').textContent=noteDur.toFixed(1)+'s';
+}
+function playTimbre(freq,dur,delay){
+  const c=getCtx(), t=c.currentTime+(delay||0), d=dur||noteDur;
+  const att=Math.min(0.02,d*0.05), rel=Math.min(0.1,d*0.1);
+  if(currentTimbre==='sine'||currentTimbre==='triangle'){
+    const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(analyser);
+    o.type=currentTimbre;o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.45,t+att);
+    g.gain.setValueAtTime(0.45,t+d-rel);g.gain.linearRampToValueAtTime(0,t+d);
+    o.start(t);o.stop(t+d);
+  } else if(currentTimbre==='organ'){
+    [1,2,3,4].forEach((mul,i)=>{
+      const o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(analyser);o.type='sine';o.frequency.value=freq*mul;
+      const v=0.28/Math.pow(i+1,.8);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);
+      g.gain.setValueAtTime(v,t+d-rel);g.gain.linearRampToValueAtTime(0,t+d);
+      o.start(t);o.stop(t+d);
+    });
+  } else if(currentTimbre==='pluck'){
+    const bufSize=Math.round(c.sampleRate/freq);
+    const buf=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*.5;
+    for(let i=bufSize;i<data.length;i++)data[i]=(data[i-bufSize]+data[i-bufSize+1])*.498;
+    const src=c.createBufferSource(),g=c.createGain();
+    src.buffer=buf;src.connect(g);g.connect(analyser);
+    g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    src.start(t);src.stop(t+d);
+  } else if(currentTimbre==='pad'){
+    [-7,-3,0,3,7].forEach(cents=>{
+      const o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(analyser);o.type='sawtooth';
+      o.frequency.value=freq*Math.pow(2,cents/1200);
+      const fi=Math.min(0.3,d*0.3);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+fi);
+      g.gain.setValueAtTime(.09,t+d-fi);g.gain.linearRampToValueAtTime(0,t+d);
+      o.start(t);o.stop(t+d);
+    });
+  } else if(currentTimbre==='flute'){
+    const o=c.createOscillator(),lfo=c.createOscillator(),lg=c.createGain(),g=c.createGain();
+    lfo.connect(lg);lg.connect(o.frequency);o.connect(g);g.connect(analyser);
+    o.type='sine';o.frequency.value=freq;lfo.frequency.value=5.5;lg.gain.value=freq*.018;
+    const fi=Math.min(0.12,d*0.15);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+fi);
+    g.gain.setValueAtTime(.4,t+d-rel);g.gain.linearRampToValueAtTime(0,t+d);
+    lfo.start(t);lfo.stop(t+d);o.start(t);o.stop(t+d);
+  }
+  startVis();
+}
+function startVis(){
+  if(rafId)cancelAnimationFrame(rafId);
+  const ids=['wave-rand','wave-int','wave-kbd'];
+  const buf=new Uint8Array(analyser.fftSize);
+  function draw(){
+    rafId=requestAnimationFrame(draw);
+    analyser.getByteTimeDomainData(buf);
+    ids.forEach(id=>{
+      const cv=document.getElementById(id);if(!cv)return;
+      const c2=cv.getContext('2d'),w=cv.offsetWidth||cv.width,h=cv.height;
+      cv.width=w;
+      c2.clearRect(0,0,w,h);
+      c2.strokeStyle='#1a1a1a';c2.lineWidth=1.5;c2.beginPath();
+      buf.forEach((v,i)=>{
+        const x=i*(w/buf.length),y=(v/128)*(h/2);
+        i===0?c2.moveTo(x,y):c2.lineTo(x,y);
+      });
+      c2.stroke();
+    });
+  }
+  draw();
+}
+function switchTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('panel-'+id).classList.add('on');
+}
+function selectTimbre(id){
+  currentTimbre=id;
+  document.querySelectorAll('.tk').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('[data-tid="'+id+'"]').forEach(b=>b.classList.add('on'));
+}
+function buildTimbres(){
+  const g=document.getElementById('timbre-grid');
+  TIMBRES.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='tk'+(t.id==='sine'?' on':'');
+    b.setAttribute('data-tid',t.id);
+    b.innerHTML=t.name+'<span class="tk-sub">'+t.sub+'</span>';
+    b.onclick=()=>selectTimbre(t.id);
+    g.appendChild(b);
+  });
+}
+function newRand(){
+  randNote=NOTES[Math.floor(Math.random()*12)];
+  randOct=[3,4,5][Math.floor(Math.random()*3)];
+  const f=noteFreq(randNote,randOct);
+  document.getElementById('rand-name').textContent=NOTE_ES[randNote];
+  document.getElementById('rand-hz').textContent=randNote+randOct+' — '+f.toFixed(1)+' Hz';
+  playTimbre(f,noteDur,0);
+}
+function repeatNote(){if(randNote)playTimbre(noteFreq(randNote,randOct),noteDur,0);}
+function newInt(){
+  intRoot=NOTES[Math.floor(Math.random()*12)];intOct=4;
+  const iv=INTERVALS[Math.floor(Math.random()*INTERVALS.length)];intSemi=iv.semi;
+  const ts=NOTES.indexOf(intRoot)+intSemi;
+  intDest=NOTES[ts%12];intDestOct=intOct+Math.floor(ts/12);
+  const f1=noteFreq(intRoot,intOct),f2=noteFreq(intDest,intDestOct);
+  document.getElementById('int-root').textContent=NOTE_ES[intRoot];
+  document.getElementById('int-dest').textContent=NOTE_ES[intDest];
+  document.getElementById('int-iname').textContent=iv.name;
+  document.getElementById('int-ref').textContent=iv.ref;
+  document.getElementById('int-hz').textContent=f1.toFixed(1)+' Hz  →  '+f2.toFixed(1)+' Hz';
+  playTimbre(f1,noteDur,0);
+  playTimbre(f2,noteDur,noteDur+0.1);
+}
+function repeatInt(){
+  if(!intRoot)return;
+  playTimbre(noteFreq(intRoot,intOct),noteDur,0);
+  playTimbre(noteFreq(intDest,intDestOct),noteDur,noteDur+0.1);
+}
+function buildKbd(){
+  const g=document.getElementById('kbd-grid');g.innerHTML='';
+  NOTES.forEach(n=>{
+    const f=noteFreq(n,kbdOct);
+    const b=document.createElement('button');
+    b.className='kk'+(n.includes('#')?' sharp':'');
+    b.id='kk-'+n.replace('#','s');
+    b.innerHTML='<div class="kk-name">'+NOTE_ES[n]+'</div><div class="kk-hz">'+f.toFixed(0)+' Hz</div>';
+    b.onclick=()=>{
+      playTimbre(f,noteDur,0);
+      document.getElementById('kbd-hz').textContent=NOTE_ES[n]+' ('+n+kbdOct+') — '+f.toFixed(1)+' Hz';
+      document.querySelectorAll('.kk').forEach(k=>k.classList.remove('playing'));
+      b.classList.add('playing');
+      setTimeout(()=>b.classList.remove('playing'),Math.min(noteDur*1000,1200));
+    };
+    g.appendChild(b);
+  });
+}
+function changeOct(dir){
+  kbdOct=Math.max(2,Math.min(6,kbdOct+dir));
+  document.getElementById('oct-num').textContent=kbdOct;
+  document.getElementById('kbd-hz').textContent='';
+  buildKbd();
+}
+buildTimbres();
+buildKbd();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+}
+</script>
+</body>
+</html>
